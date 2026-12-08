@@ -10,6 +10,9 @@ name: build
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -78,3 +81,26 @@ jobs:
             orbisRPC.elf
             orbisRPC-setup.pkg
           if-no-files-found: error
+
+      - name: publish G7eem 1.2 release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PKG_SIZE=$(stat -c%s orbisRPC-setup.pkg)
+          ELF_SIZE=$(stat -c%s orbisRPC.elf)
+          PKG_SHA=$(sha256sum orbisRPC-setup.pkg | cut -d' ' -f1)
+          ELF_SHA=$(sha256sum orbisRPC.elf | cut -d' ' -f1)
+          {
+            echo "Build of commit $GITHUB_SHA."
+            echo
+            echo "orbisRPC-setup.pkg - $PKG_SIZE bytes - sha256 $PKG_SHA"
+            echo "orbisRPC.elf - $ELF_SIZE bytes - sha256 $ELF_SHA"
+            echo
+            echo "Install: put orbisRPC-setup.pkg at the root of a FAT32 or exFAT USB stick, install it on the console, open G7eem, INSTALL / UPDATE, paste your Discord token."
+          } > notes.md
+          if gh release view v1.2 >/dev/null 2>&1; then
+            gh release upload v1.2 orbisRPC-setup.pkg orbisRPC.elf --clobber
+          else
+            gh release create v1.2 orbisRPC-setup.pkg orbisRPC.elf --title "G7eem 1.2" --notes-file notes.md
+          fi
