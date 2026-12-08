@@ -71,7 +71,7 @@ jobs:
           cp output/*.pkg orbisRPC-setup.pkg
           ls -l orbisRPC.elf orbisRPC-setup.pkg
       - name: upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: orbisrpc-build
           path: |
