@@ -18,12 +18,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # The v0.9 release ZIP of the SDK predates the 13.52 offsets, so the
       # payload must be built from a pinned git checkout instead.
       - name: checkout ps4-payload-sdk
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: ps4-payload-dev/sdk
           path: sdk
