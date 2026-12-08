@@ -117,7 +117,7 @@ public:
 	// it makes the type incomplete, and sizeof stops compiling. Forgetting to bump
 	// a size here produces "excess elements in array initializer" at the
 	// definition, which is loud and points at the actual mistake.
-	static const Row kRows[7];
+	static const Row kRows[9];
 	static const Preview kPreviews[3];
 
 	FT_Face titleFace_;    // row titles, card headings
