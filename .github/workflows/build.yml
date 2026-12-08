@@ -1,0 +1,80 @@
+name: build
+
+# On-demand build of the two installable files, so a binary can be produced
+# without cutting a release tag: the standalone payload (orbisRPC.elf) and the
+# setup PKG. Same steps as release.yml, minus the publishing.
+#
+# Run it from the Actions tab (Run workflow) or with:
+#   gh workflow run build.yml
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The v0.9 release ZIP of the SDK predates the 13.52 offsets, so the
+      # payload must be built from a pinned git checkout instead.
+      - name: checkout ps4-payload-sdk
+        uses: actions/checkout@v5
+        with:
+          repository: ps4-payload-dev/sdk
+          path: sdk
+          fetch-depth: 0
+      - name: pin ps4-payload-sdk
+        run: git -C sdk checkout 573b4a0
+      - name: install llvm
+        run: sudo apt-get update -qq && sudo apt-get install -qy clang-18 lld-18 llvm-18
+      - name: build SDK from source
+        run: make -C sdk DESTDIR="$HOME/ps4-payload-sdk" clean install
+      - name: gate SDK firmware support
+        run: |
+          grep -q "case 0x1352:" sdk/crt/patch.c || {
+            echo "FAIL: SDK lacks 13.52 offsets"; exit 1; }
+      - name: build SDK daemon payload
+        run: |
+          export PS4_PAYLOAD_SDK="$HOME/ps4-payload-sdk"
+          export PS4_SDK_SRC="$GITHUB_WORKSPACE/sdk"
+          ./scripts/build_sdk.sh
+      - name: gate daemon-world linkage only
+        run: |
+          export LLVM_READELF="$(command -v llvm-readelf-18 || command -v llvm-readelf)"
+          NEEDED=$("$LLVM_READELF" -d build-sdk/orbisrpc_sdk.elf | grep NEEDED | sed 's/.*\[//;s/\]//')
+          echo "$NEEDED"
+          for lib in libkernel_web.sprx libSceLibcInternal.sprx libSceNet.sprx libSceSystemService.sprx; do
+            echo "$NEEDED" | grep -q "$lib" || { echo "missing $lib"; exit 1; }
+          done
+          if echo "$NEEDED" | grep -q 'libkernel\.so'; then echo "FORBIDDEN: app-world libkernel.so"; exit 1; fi
+      - name: install OpenOrbis packaging toolchain
+        run: |
+          python3 -m pip install --user pillow
+          sudo ln -sf "$(command -v ld.lld-18)" /usr/local/bin/ld.lld
+          mkdir -p "$HOME/OpenOrbis-PS4-Toolchain"
+          curl -fsSL --retry 3 \
+            https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz \
+            | tar -xz --strip-components=2 -C "$HOME/OpenOrbis-PS4-Toolchain"
+          ./scripts/setup-pkgtool-openssl.sh
+      - name: build Setup PKG
+        run: |
+          export OO_PS4_TOOLCHAIN="$HOME/OpenOrbis-PS4-Toolchain"
+          export PS4_PAYLOAD_SDK="$HOME/ps4-payload-sdk"
+          export PS4_SDK_SRC="$GITHUB_WORKSPACE/sdk"
+          make installer
+          cp build-sdk/orbisrpc_sdk.elf orbisRPC.elf
+          cp output/*.pkg orbisRPC-setup.pkg
+          ls -l orbisRPC.elf orbisRPC-setup.pkg
+      - name: upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbisrpc-build
+          path: |
+            orbisRPC.elf
+            orbisRPC-setup.pkg
+          if-no-files-found: error

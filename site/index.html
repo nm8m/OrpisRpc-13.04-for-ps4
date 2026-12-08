@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>orbisRPC 1.1 — PS4 Rich Presence for Discord</title>
+  <meta name="description" content="Show the PS4 game you're playing on your Discord profile. orbisRPC runs on a jailbroken PS4 with GoldHEN, no PC required. Version 1.1 fixes Discord connection issues.">
+  <meta name="theme-color" content="#090b12">
+  <link rel="canonical" href="https://sirhumza.github.io/orbisRPC/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="orbisRPC 1.1 — PS4 Rich Presence for Discord">
+  <meta property="og:description" content="Your PS4 game, cover art and play timer on Discord. Runs on-console with GoldHEN.">
+  <meta property="og:url" content="https://sirhumza.github.io/orbisRPC/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/SirHumza/orbisRPC/main/config/images/icons/logo.png">
+  <link rel="icon" href="https://raw.githubusercontent.com/SirHumza/orbisRPC/main/config/images/icons/logo.png">
+  <link rel="preconnect" href="https://raw.githubusercontent.com">
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#11151f;--line:#242a38;--text:#f3f4f7;--muted:#a3aabb;--blue:#4c78ff;--cyan:#82d7ff;--green:#80dfa9;--max:1120px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 50% -22%,#20315a 0,transparent 48%),var(--bg);color:var(--text);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+    .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+    .nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .brand{display:flex;gap:11px;align-items:center;font-weight:750;letter-spacing:-.03em}
+    .brand img{width:36px;height:36px;border-radius:10px}
+    .brand small{color:#aab8e2;font-size:12px;font-weight:650;letter-spacing:.02em}
+    .navlinks{display:flex;align-items:center;gap:25px;color:var(--muted);font-size:14px}
+    .navlinks a:hover,.textlink:hover{color:white}
+    .button{display:inline-flex;justify-content:center;align-items:center;gap:9px;border:1px solid #ffffff20;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:700;transition:transform .15s,border-color .15s,background .15s}
+    .button:hover{transform:translateY(-1px);border-color:#ffffff55}
+    .button.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 30px #315be633}
+    .button.quiet{background:#ffffff08}
+    .hero{padding:92px 0 76px}
+    .hero-grid{display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:54px}
+    .release{display:inline-flex;align-items:center;gap:9px;border:1px solid #6679bd55;background:#536ee51c;color:#d5deff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+    .release i{width:7px;height:7px;border-radius:50%;background:#82dfa8;box-shadow:0 0 12px #82dfa8}
+    h1{font-size:clamp(44px,6.6vw,76px);line-height:1.01;letter-spacing:-.065em;margin:20px 0 18px;max-width:650px}
+    h1 span{color:#93aafc}
+    .lede{max-width:580px;color:#b1b8c8;font-size:17px;line-height:1.7;margin:0}
+    .actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:27px}
+    .fine{font-size:12px;color:#858ea1;margin-top:13px}
+    .presence{border:1px solid #ffffff1a;border-radius:18px;background:linear-gradient(145deg,#171d2a,#10141d 64%);padding:18px;box-shadow:0 28px 90px #0008;transform:rotate(1deg)}
+    .presence-head{display:flex;justify-content:space-between;color:#8993a7;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;padding:3px 2px 14px}
+    .profile{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid #ffffff12;border-radius:13px;background:#0c1018}
+    .avatar{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#597cff,#7ab9ff);display:grid;place-items:center;font-size:20px}
+    .profile b{display:block;font-size:14px}
+    .profile small{color:#9099aa}
+    .playing{margin-top:12px;padding:16px;border:1px solid #ffffff12;border-radius:13px;background:linear-gradient(130deg,#17223a,#101722)}
+    .playing-label{color:#aab7d5;font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+    .game{display:flex;gap:14px;align-items:center;margin-top:12px}
+    .cover{width:65px;height:65px;border:1px solid #ffffff22;border-radius:11px;background:linear-gradient(145deg,#536bd5,#15233d 58%,#34a8ba);display:grid;place-items:center;font-size:24px}
+    .game b{font-size:16px}
+    .game p{margin:3px 0 0;color:#9ba7bd;font-size:12px}
+    .timer{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff13;display:flex;justify-content:space-between;color:#aeb7c8;font-size:12px}
+    .timer strong{font-variant-numeric:tabular-nums;color:#f1f3f8}
+    .caption{color:#727c90;font-size:11px;margin:12px 3px 0}
+    .strip{border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12;background:#ffffff04}
+    .strip .wrap{display:flex;justify-content:center;gap:38px;flex-wrap:wrap;padding:18px 0;color:#aeb6c6;font-size:13px}
+    .strip b{color:#f0f2f7;font-weight:650}
+    section{padding:78px 0}
+    .section-head{max-width:650px;margin-bottom:28px}
+    .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.15em;font-weight:750;color:#8ea7ff}
+    h2{font-size:clamp(27px,4vw,40px);letter-spacing:-.045em;line-height:1.12;margin:10px 0}
+    .section-head p,.card p,.install-copy p{color:var(--muted);margin:0}
+    .video{border:1px solid #ffffff1c;background:#10141e;border-radius:16px;padding:10px;box-shadow:0 18px 60px #0006}
+    .video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{border:1px solid var(--line);border-radius:14px;padding:21px;background:linear-gradient(145deg,#131824,#0f121a)}
+    .card .number{color:#8297ec;font-size:11px;letter-spacing:.12em;font-weight:800}
+    .card h3{font-size:16px;margin:12px 0 6px;letter-spacing:-.02em}
+    .card p{font-size:14px;line-height:1.65}
+    .release-panel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:25px;border:1px solid #5168c55c;border-radius:16px;padding:26px 28px;background:linear-gradient(110deg,#1b2850aa,#11151f 78%)}
+    .release-panel h2{font-size:24px;margin:0 0 7px}
+    .release-panel p{margin:0;color:#bac3d5;max-width:690px}
+    .release-panel .version{display:block;font-size:12px;color:#aab7da;margin-bottom:7px}
+    .install{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .install-card{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:23px}
+    .install-card.recommended{border-color:#6179e57a;box-shadow:inset 0 1px #8ca0ff1a}
+    .install-card h3{margin:5px 0 8px;font-size:18px}
+    .install-card p{color:var(--muted);font-size:14px;margin:0 0 16px}
+    .tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#b8c6ff;font-weight:800}
+    .security{margin-top:16px;padding:17px 19px;border-left:2px solid #e9b860;background:#e9b8600b;color:#c3bdad;font-size:13px}
+    .security strong{color:#eee2c6}
+    .footer{border-top:1px solid #ffffff12;padding:25px 0 36px;color:#818a9c;font-size:12px}
+    .footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .footer nav{display:flex;gap:18px;flex-wrap:wrap}
+    .footer a:hover{color:white}
+    @media(max-width:760px){.hero{padding:66px 0 54px}.hero-grid{grid-template-columns:1fr;gap:38px}.presence{transform:none;max-width:520px}.navlinks{gap:14px}.navlinks>a:not(.button){display:none}.cards{grid-template-columns:1fr}.release-panel{grid-template-columns:1fr}.install{grid-template-columns:1fr}section{padding:60px 0}}
+    @media(max-width:430px){.wrap{width:min(var(--max),calc(100% - 28px))}.nav{height:66px}.hero{padding-top:52px}.strip .wrap{gap:10px 22px}.actions .button{width:100%}.presence{padding:13px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="brand" href="#top" aria-label="orbisRPC home">
+      <img src="https://raw.githubusercontent.com/SirHumza/orbisRPC/main/config/images/icons/logo.png" alt="" width="36" height="36">
+      <span>orbisRPC</span><small>1.1</small>
+    </a>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a href="#demo">Demo</a><a href="#features">Features</a><a href="#install">Install</a>
+      <a class="button quiet" href="https://discord.gg/BWEyfcT7ZQ">Discord</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="release"><i></i> Version 1.1 is out</span>
+          <h1>Let Discord know what you're <span>playing.</span></h1>
+          <p class="lede">orbisRPC puts your PS4 game, cover art and play timer on your Discord profile. It runs on a jailbroken PS4 with GoldHEN, so there’s no PC to leave on.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/SirHumza/orbisRPC/releases/tag/v1.1">Download 1.1 <span aria-hidden="true">↗</span></a>
+            <a class="button quiet" href="https://github.com/SirHumza/orbisRPC">Browse source</a>
+          </div>
+          <p class="fine">PS4 · GoldHEN · firmware support 5.05–13.52</p>
+        </div>
+        <aside class="presence" aria-label="Example Discord activity card">
+          <div class="presence-head"><span>Discord activity</span><span>PS4</span></div>
+          <div class="profile"><div class="avatar" aria-hidden="true">◉</div><div><b>player</b><small>Playing a game</small></div></div>
+          <div class="playing">
+            <div class="playing-label">Now playing</div>
+            <div class="game"><div class="cover" aria-hidden="true">✦</div><div><b>Your current game</b><p>PlayStation 4</p></div></div>
+            <div class="timer"><span>Time elapsed</span><strong>02:14:07</strong></div>
+          </div>
+          <p class="caption">Example activity · artwork and title depend on the game</p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="strip"><div class="wrap"><span><b>Runs on-console</b></span><span>GoldHEN payload</span><span>Game · cover · timer</span><span>No PC needed</span></div></div>
+
+    <section id="demo">
+      <div class="wrap">
+        <div class="section-head"><span class="kicker">See it running</span><h2>A quick look at orbisRPC</h2><p>Watch the demo, then grab the release if it fits your setup.</p></div>
+        <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/J3kjfGJ-HYk" title="orbisRPC demo on YouTube" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head"><span class="kicker">What it does</span><h2>Your console, reflected in your profile.</h2><p>One small background payload handles game detection and keeps your activity in sync.</p></div>
+        <div class="cards">
+          <article class="card"><span class="number">01 / ACTIVITY</span><h3>Show the game</h3><p>See the foreground title and elapsed play time on your Discord profile.</p></article>
+          <article class="card"><span class="number">02 / ARTWORK</span><h3>Recognizable cover art</h3><p>Title metadata adds artwork for supported retail, homebrew and retro games.</p></article>
+          <article class="card"><span class="number">03 / RECOVERY</span><h3>Connection fixes in 1.1</h3><p>Version 1.1 fixes Discord gateway connection issues that made earlier builds unusable, including reconnect and heartbeat handling.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap release-panel">
+        <div><span class="version">RELEASE NOTES · 1.1</span><h2>Discord connection fixes</h2><p>1.1 improves gateway reconnects and heartbeats, tightens WebSocket and credential validation, and makes config reload and installer flows more reliable.</p></div>
+        <a class="button primary" href="https://github.com/SirHumza/orbisRPC/releases/tag/v1.1">Get orbisRPC 1.1</a>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <div class="section-head"><span class="kicker">Installation</span><h2>Pick the install that suits you.</h2><p>Both options are in the 1.1 release. The standalone payload is the simplest route.</p></div>
+        <div class="install">
+          <article class="install-card recommended"><span class="tag">Recommended</span><h3>Standalone ELF</h3><p>Download <code>orbisRPC.elf</code> and load it with your GoldHEN payload loader. Keep your existing config when updating.</p><a class="textlink" href="https://github.com/SirHumza/orbisRPC/releases/tag/v1.1">Download the ELF ↗</a></article>
+          <article class="install-card"><span class="tag">Optional</span><h3>Setup PKG</h3><p>Prefer an on-console setup app? The release also includes a PKG with install, update and settings options.</p><a class="textlink" href="https://github.com/SirHumza/orbisRPC/releases/tag/v1.1">Download the Setup PKG ↗</a></article>
+        </div>
+        <div class="security"><strong>Account note.</strong> orbisRPC uses a Discord user session token to set Rich Presence. Discord prohibits automating normal user accounts this way. Read the <a href="https://github.com/SirHumza/orbisRPC/blob/main/SECURITY.md">security notes</a> before deciding whether to use it, and never share your token or config file.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap"><span>orbisRPC 1.1 · PS4 Rich Presence for Discord</span><nav aria-label="Footer navigation"><a href="guide.html">Setup guide</a><a href="https://github.com/SirHumza/orbisRPC">GitHub</a><a href="https://discord.gg/BWEyfcT7ZQ">Discord</a><a href="https://github.com/SirHumza/orbisRPC/releases/tag/v1.1">Release notes</a></nav></div></footer>
+</body>
+</html>
